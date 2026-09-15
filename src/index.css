@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 20 14% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 20 14% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 14% 15%;
+
+    --primary: 16 90% 60%;
+    --primary-foreground: 0 0% 100%;
+    
+    --primary-light: 16 95% 70%;
+    --primary-dark: 16 85% 50%;
+
+    --secondary: 24 100% 97%;
+    --secondary-foreground: 20 14% 15%;
+
+    --muted: 20 20% 96%;
+    --muted-foreground: 20 10% 50%;
+
+    --accent: 30 100% 95%;
+    --accent-foreground: 16 90% 60%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 20 20% 90%;
+    --input: 20 20% 90%;
+    --ring: 16 90% 60%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 20 14% 15%;
+    --sidebar-primary: 16 90% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 24 100% 97%;
+    --sidebar-accent-foreground: 20 14% 15%;
+    --sidebar-border: 20 20% 90%;
+    --sidebar-ring: 16 90% 60%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(16 90% 60%) 0%, hsl(16 85% 50%) 100%);
+    --gradient-warm: linear-gradient(180deg, hsl(24 100% 97%) 0%, hsl(0 0% 100%) 100%);
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgba(255, 107, 53, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(255, 107, 53, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(255, 107, 53, 0.15);
+    --shadow-glow: 0 0 20px rgba(255, 107, 53, 0.2);
+    
+    /* Transitions */
+    --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    --background: 20 25% 8%;
+    --foreground: 0 0% 98%;
+
+    --card: 20 20% 10%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 20 20% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 16 90% 60%;
+    --primary-foreground: 0 0% 100%;
+    
+    --primary-light: 16 95% 70%;
+    --primary-dark: 16 85% 50%;
+
+    --secondary: 20 20% 15%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 20 15% 20%;
+    --muted-foreground: 20 10% 65%;
+
+    --accent: 20 20% 15%;
+    --accent-foreground: 16 90% 60%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 20 15% 20%;
+    --input: 20 15% 20%;
+    --ring: 16 90% 60%;
+    
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --sidebar-background: 20 20% 10%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 16 90% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 20 20% 15%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 20 15% 20%;
+    --sidebar-ring: 16 90% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  /* Gradient backgrounds */
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  .gradient-warm {
+    background: var(--gradient-warm);
+  }
+  
+  /* Custom shadows */
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  
+  /* Smooth transitions */
+  .transition-base {
+    transition: var(--transition-base);
+  }
+  
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  /* Hover scale effect */
+  .hover-lift {
+    @apply transition-smooth;
+  }
+  
+  .hover-lift:hover {
+    @apply -translate-y-1 shadow-lg;
+  }
+  
+  /* Animated underline */
+  .link-underline {
+    @apply relative inline-block;
+  }
+  
+  .link-underline::after {
+    content: '';
+    @apply absolute w-full scale-x-0 h-0.5 bottom-0 left-0 bg-primary origin-bottom-right;
+    transition: transform 0.3s ease-out;
+  }
+  
+  .link-underline:hover::after {
+    @apply scale-x-100 origin-bottom-left;
+  }
+}
