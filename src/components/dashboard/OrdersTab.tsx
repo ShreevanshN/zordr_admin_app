@@ -29,7 +29,6 @@ import { getTodaySlots, formatDisplayTime, isWeekday } from "@/utils/timeSlots";
 import { usePartner } from "@/context/PartnerContext";
 import { PrepTimer } from "./PrepTimer";
 import { PrinterService } from "@/utils/printer";
-import { WebUsbPrinter } from "@/utils/webUsbPrinter";
 
 // Sound URL
 const NOTIFICATION_SOUND_URL = "https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3";
@@ -123,26 +122,6 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
       }
     }
   }, [outletData]);
-
-  // WebUSB / WebSerial Thermal Printer State
-  const [usbPrinterStatus, setUsbPrinterStatus] = useState(() => WebUsbPrinter.getStatus());
-
-  // Attempt auto-connect on mount
-  useEffect(() => {
-    WebUsbPrinter.autoConnect().then(() => {
-      setUsbPrinterStatus(WebUsbPrinter.getStatus());
-    });
-  }, []);
-
-  const handleConnectUsbPrinter = async () => {
-    const success = await WebUsbPrinter.requestDevice();
-    setUsbPrinterStatus(WebUsbPrinter.getStatus());
-    if (success) {
-      toast.success("Thermal Printer Connected via Direct USB/Serial!");
-    } else {
-      toast.error("Printer connection cancelled or not supported");
-    }
-  };
 
   // Persist autoPrint setting to localStorage
   useEffect(() => {
@@ -252,21 +231,6 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
     }
   };
 
-  // --- AUTOMATIC THERMAL PRINT REPRINT HANDLER (Local Print Bridge) ---
-  const handleThermalReprint = async (orderId: string, jobType: 'KOT' | 'POT' = 'KOT') => {
-    try {
-      const response = await apiFetch('/print-jobs/reprint', {
-        method: 'POST',
-        data: { orderId, jobType }
-      });
-      if (response.success) {
-        toast.success(`Thermal ${jobType} reprint queued for POS-58-Series`);
-      }
-    } catch (error: any) {
-      toast.error("Failed to queue thermal reprint: " + error.message);
-    }
-  };
-
   // --- BATCH KOT POLLING (Redis Cache Hook) ---
   useQuery({
     queryKey: ['partnerBatchKOTs'],
@@ -339,31 +303,25 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
       queryClient.invalidateQueries({ queryKey: ['partnerOrders'] });
       if (variables.status === 'preparing') {
         toast.success(`Order ${displayId} Accepted`);
-        if (autoPrint) {
-          const kotPayload = data?.data?.printPayload?.payload || data?.data?.kotPayload;
-          if (kotPayload) {
-            try {
-              PrinterService.printKOT(kotPayload);
-            } catch (e) {
-              console.error("KOT Print failed", e);
-            }
-          } else {
-            handlePrintKOT(variables.id);
+        // Check for KOT Payload from backend
+        const kotPayload = data?.data?.printPayload?.payload || data?.data?.kotPayload;
+        if (kotPayload && autoPrint) {
+          try {
+            PrinterService.printKOT(kotPayload);
+          } catch (e) {
+            console.error("KOT Print failed", e);
           }
         }
       }
       if (variables.status === 'ready') {
         toast.success(`Order ${displayId} Marked Ready`);
-        if (autoPrint) {
-          const potPayload = data?.data?.printPayload?.payload || data?.data?.potPayload;
-          if (potPayload) {
-            try {
-              PrinterService.printPOT(potPayload);
-            } catch (e) {
-              console.error("POT Print failed", e);
-            }
-          } else {
-            handlePrintPOT(variables.id);
+        // Check for POT Payload (supports varying backend key structures)
+        const potPayload = data?.data?.printPayload?.payload || data?.data?.potPayload;
+        if (potPayload && autoPrint) {
+          try {
+            PrinterService.printPOT(potPayload);
+          } catch (e) {
+            console.error("POT Print failed", e);
           }
         }
       }
@@ -864,7 +822,8 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
             <div className="flex gap-2">
               <Button 
                 variant="outline" 
-                className="flex-1 h-10 border-primary/30 text-primary hover:bg-primary/10 font-semibold" 
+                size="icon" 
+                className="h-10 w-10 shrink-0" 
                 title={['ready', 'picked', 'delivered', 'payment_pending'].includes(order.status) ? "Print POT" : "Print KOT"} 
                 onClick={() => {
                   if (['ready', 'picked', 'delivered', 'payment_pending'].includes(order.status)) {
@@ -874,8 +833,7 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
                   }
                 }}
               >
-                <Printer className="h-4 w-4 mr-2" />
-                {['ready', 'picked', 'delivered', 'payment_pending'].includes(order.status) ? "Print POT" : "Print KOT"}
+                <Printer className="h-5 w-5" />
               </Button>
             </div>
           )}
@@ -909,18 +867,6 @@ const OrdersTab = ({ isOpen = true }: { isOpen?: boolean }) => {
           />
         </div>
         <div className="flex flex-wrap items-center gap-6">
-          <Button
-            variant={usbPrinterStatus.isConnected ? "outline" : "default"}
-            size="sm"
-            onClick={handleConnectUsbPrinter}
-            className={usbPrinterStatus.isConnected 
-              ? "border-emerald-500/50 text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 font-semibold"
-              : "bg-orange-600 hover:bg-orange-700 text-white font-semibold"}
-            title={usbPrinterStatus.deviceName}
-          >
-            <Printer className="h-4 w-4 mr-1.5" />
-            {usbPrinterStatus.isConnected ? `Connected: ${usbPrinterStatus.deviceName.slice(0, 14)}...` : "Connect Thermal Printer"}
-          </Button>
           <Button
             variant="ghost"
             size="sm"

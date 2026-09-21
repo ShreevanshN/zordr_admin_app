@@ -793,33 +793,6 @@ const Settings = () => {
                                 </div>
                             </div>
                         </Card>
-
-                        {/* Thermal Printer Settings Card */}
-                        <Card className="p-6 border-border/50">
-                            <h3 className="text-lg font-semibold mb-1">Automatic Thermal Printer (POS-58-Series)</h3>
-                            <p className="text-sm text-muted-foreground mb-6">Zero-Overhead Chrome Kiosk Silent Printing Mode (`--kiosk-printing`)</p>
-                            
-                            <div className="space-y-4">
-                                <div className="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-sm space-y-2">
-                                    <div className="flex justify-between items-center text-xs text-slate-400">
-                                        <span>PRINTER CONFIGURATION</span>
-                                        <span className="text-emerald-400 font-bold">● KIOSK READY</span>
-                                    </div>
-                                    <div><span className="text-slate-400">Target Printer :</span> POS-58-Series (Windows Default Printer)</div>
-                                    <div><span className="text-slate-400">Paper Format   :</span> 58mm Roll (32 Columns / 13px mono)</div>
-                                    <div><span className="text-slate-400">Outlet Linked  :</span> {user?.outletId || 'Not linked'}</div>
-                                    <div><span className="text-slate-400">RAM Overhead   :</span> 0 MB (Built into browser)</div>
-                                </div>
-
-                                <div className="p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-200">
-                                    <p className="font-bold mb-1">⚡ Setup Guide for Chrome Kiosk Silent Printing:</p>
-                                    <p>1. Open Windows <strong>Printers & Scanners</strong> and set your 58mm printer (<strong>POS-58-Series</strong>) as the <strong>Default Printer</strong>.</p>
-                                    <p>2. Launch Chrome or Edge with the <code>--kiosk-printing</code> command-line argument:</p>
-                                    <p className="font-mono bg-black/10 dark:bg-white/10 p-1.5 rounded my-1 font-semibold text-[11px]">chrome.exe --kiosk-printing http://localhost:5173/dashboard</p>
-                                    <p>3. Whenever you click <strong>Accept</strong> or press <strong>Print KOT / POT</strong>, tickets will print immediately with <strong>0 dialog popups</strong>!</p>
-                                </div>
-                            </div>
-                        </Card>
                     </TabsContent>
 
                     {/* Financials Tab */}
